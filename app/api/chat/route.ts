@@ -16,6 +16,7 @@ import {
 import { AI_LIMITS } from "@/features/ai/config/limits";
 import { getChatModel } from "@/features/ai/config/model";
 import { chatRequestSchema } from "@/features/ai/validators/chat-request";
+import { moderateMessage } from "@/features/ai/services/moderation";
 
 export async function POST(req: Request) {
   //protect the route
@@ -57,6 +58,31 @@ export async function POST(req: Request) {
 
   if (!conversation) {
     return Response.json({ error: "Conversation not found." }, { status: 404 });
+  }
+
+  // Validate message content before storing or processing it.
+  try {
+    const content = message.parts[0].text;
+
+    const isFlagged = await moderateMessage(content);
+
+    if (isFlagged) {
+      return Response.json(
+        {
+          error: "Your message could not be processed. Please rephrase it.",
+        },
+        { status: 422 },
+      );
+    }
+  } catch {
+    console.error("Content moderation failed.");
+
+    return Response.json(
+      {
+        error: "Unable to verify your message. Please try again shortly.",
+      },
+      { status: 503 },
+    );
   }
 
   // Step 6: Load previous messages as the conversation & user are verified
