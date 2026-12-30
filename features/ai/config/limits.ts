@@ -1,0 +1,5 @@
+export const AI_LIMITS = {
+    MAX_OUTPUT_TOKENS: 800,
+    MAX_INPUT_CHARACTERS: 2000,
+    INPUT_WARNING_THRESHOLD: 1800,
+} as const;

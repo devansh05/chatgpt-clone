@@ -1,7 +1,6 @@
 import { z } from "zod";
 
-import { AI_LIMITS } from "@/features/ai/config/model";
-
+import { AI_LIMITS } from "@/features/ai/config/limits";
 const textPartSchema = z.object({
   type: z.literal("text"),
   text: z

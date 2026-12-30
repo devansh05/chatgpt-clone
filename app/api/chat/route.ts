@@ -13,7 +13,8 @@ import {
   streamText,
   toUIMessageStream,
 } from "ai";
-import { AI_LIMITS, getChatModel } from "@/features/ai/config/model";
+import { AI_LIMITS } from "@/features/ai/config/limits";
+import { getChatModel } from "@/features/ai/config/model";
 import { chatRequestSchema } from "@/features/ai/validators/chat-request";
 
 export async function POST(req: Request) {
