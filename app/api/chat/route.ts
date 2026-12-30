@@ -13,7 +13,7 @@ import {
   toUIMessageStream,
   type UIMessage,
 } from "ai";
-import { getChatModel } from "@/features/ai/config/model";
+import { AI_LIMITS, getChatModel } from "@/features/ai/config/model";
 
 export async function POST(req: Request) {
   //protect the route
@@ -73,6 +73,7 @@ export async function POST(req: Request) {
       conversation.systemPrompt || "You are an extremly helpful assistant.",
     // this is used to convert the messages received by user to model compatible format
     messages: await convertToModelMessages(messages),
+    maxOutputTokens: AI_LIMITS.MAX_OUTPUT_TOKENS,
   });
   // step 9 this is to continue stream even if user closed conversation or killed the app
   streamResult.consumeStream();
