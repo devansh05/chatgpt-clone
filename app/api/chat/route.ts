@@ -106,13 +106,15 @@ export async function POST(req: Request) {
     ? previousMessages
     : [...previousMessages, message];
 
+  const contextMessages = messages.slice(-AI_LIMITS.MAX_CONTEXT_MESSAGES);
+
   // step 8 prepare and start streaming
 
   const streamResult = streamText({
     model: getChatModel(conversation.model),
     system: SYSTEM_PROMPT,
     // this is used to convert the messages received by user to model compatible format
-    messages: await convertToModelMessages(messages),
+    messages: await convertToModelMessages(contextMessages),
     maxOutputTokens: AI_LIMITS.MAX_OUTPUT_TOKENS,
   });
   // step 9 this is to continue stream even if user closed conversation or killed the app
