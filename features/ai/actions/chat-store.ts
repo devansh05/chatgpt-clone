@@ -1,4 +1,4 @@
-"use server";
+import "server-only";
 
 import { isTextUIPart, type UIMessage } from "ai";
 import type { Prisma } from "@/lib/generated/prisma/client";
@@ -6,7 +6,10 @@ import { prisma } from "@/lib/db";
 
 /** Extracts plain text from an AI SDK `UIMessage` by joining all text parts. */
 function getMessageText(message: UIMessage) {
-  return message.parts.filter(isTextUIPart).map((part) => part.text).join("");
+  return message.parts
+    .filter(isTextUIPart)
+    .map((part) => part.text)
+    .join("");
 }
 
 /**
@@ -15,7 +18,7 @@ function getMessageText(message: UIMessage) {
  */
 function toUIMessageParts(
   parts: Prisma.JsonValue | null,
-  content: string
+  content: string,
 ): UIMessage["parts"] {
   const stored = parts as UIMessage["parts"] | null;
   if (Array.isArray(stored) && stored.length > 0) {
@@ -32,10 +35,16 @@ function toUIMessageParts(
  * @returns Messages ordered oldest to newest, ready for `useChat`.
  */
 export async function loadChatMessages(
-  conversationId: string
+  conversationId: string,
+  userId: string,
 ): Promise<UIMessage[]> {
   const rows = await prisma.message.findMany({
-    where: { conversationId },
+    where: {
+      conversationId,
+      conversation: {
+        userId,
+      },
+    },
     orderBy: { createdAt: "asc" },
   });
 
@@ -59,8 +68,9 @@ type SaveChatMessagesOptions = {
  */
 export async function saveChatMessages(
   conversationId: string,
+  userId: string,
   messages: UIMessage[],
-  options: SaveChatMessagesOptions = {}
+  options: SaveChatMessagesOptions = {},
 ) {
   const { updateTitle = true } = options;
 
@@ -71,7 +81,10 @@ export async function saveChatMessages(
     const role = message.role === "assistant" ? "ASSISTANT" : "USER";
 
     await prisma.message.upsert({
-      where: { id: message.id },
+      where: {
+        id: message.id,
+        conversationId,
+      },
       create: {
         id: message.id,
         conversationId,
@@ -89,7 +102,7 @@ export async function saveChatMessages(
   }
 
   const conversation = await prisma.conversation.findUniqueOrThrow({
-    where: { id: conversationId },
+    where: { id: conversationId, userId },
     select: { title: true },
   });
 
@@ -97,7 +110,7 @@ export async function saveChatMessages(
   const firstUserText = firstUser ? getMessageText(firstUser).trim() : "";
 
   await prisma.conversation.update({
-    where: { id: conversationId },
+    where: { id: conversationId, userId },
     data: {
       lastMessageAt: new Date(),
       title:
