@@ -12,22 +12,35 @@ import {
   createUIMessageStreamResponse,
   streamText,
   toUIMessageStream,
-  type UIMessage,
 } from "ai";
 import { AI_LIMITS, getChatModel } from "@/features/ai/config/model";
+import { chatRequestSchema } from "@/features/ai/validators/chat-request";
 
 export async function POST(req: Request) {
   //protect the route
   await auth.protect();
 
-  //step 1 get the message from request
-  const { message, id: messageId }: { message: UIMessage; id: string } =
-    await req.json();
+  let body: unknown;
 
-  // step 2 parse and validate input
-  if (!message || !messageId) {
-    return new Response("Message or Message Id is required.", { status: 400 });
+  try {
+    body = await req.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON request." }, { status: 400 });
   }
+
+  const validation = chatRequestSchema.safeParse(body);
+
+  if (!validation.success) {
+    return Response.json(
+      {
+        error: "Invalid chat request.",
+        message: validation.error.issues[0]?.message,
+      },
+      { status: 400 },
+    );
+  }
+
+  const { message, id: conversationId } = validation.data;
 
   //step 3 & 4 Authenticate and get current logged in user
   const loggedInUser = await requireUser();
@@ -36,13 +49,13 @@ export async function POST(req: Request) {
   // We use find first instaed of unique here as we dont have unique indexes of this message and conversation.
   const conversation = await prisma.conversation.findFirst({
     where: {
-      id: messageId,
+      id: conversationId,
       userId: loggedInUser.id,
     },
   });
 
   if (!conversation) {
-    return new Response("Conversation not found.", { status: 400 });
+    return Response.json({ error: "Conversation not found." }, { status: 404 });
   }
 
   // Step 6: Load previous messages as the conversation & user are verified
