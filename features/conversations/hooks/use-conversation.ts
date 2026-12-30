@@ -1,92 +1,91 @@
-"use_client"
+"use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import {
-    createConversations,
-    listAllConversations,
-    updateConversations,
-    deleteConversations
-
+  createConversations,
+  listAllConversations,
+  updateConversations,
+  deleteConversations,
 } from "@/features/conversations/actions/conversation-actions";
 import { queryKeys } from "../../utils/query-keys";
 
 export function useListAllConversations() {
-    return useQuery({
-        queryKey: queryKeys.conversations.all,
-        queryFn: () => listAllConversations(),
-    });
+  return useQuery({
+    queryKey: queryKeys.conversations.all,
+    queryFn: () => listAllConversations(),
+  });
 }
 
 export function useCreateConversation() {
-    const queryClient = useQueryClient();
-    const router = useRouter();
+  const queryClient = useQueryClient();
+  const router = useRouter();
 
-    return useMutation({
-        mutationFn: (title?: string) => createConversations(title),
-        onSuccess: (conversation) => {
-            void queryClient.invalidateQueries({
-                queryKey: queryKeys.conversations.all,
-            });
-            router.push(`/c/${conversation.id}`);
-        },
-        onError: (error: Error) => {
-            toast.error(error.message || "Could not create chat");
-        },
-    });
+  return useMutation({
+    mutationFn: (title?: string) => createConversations(title),
+    onSuccess: (conversation) => {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.conversations.all,
+      });
+      router.push(`/c/${conversation.id}`);
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Could not create chat");
+    },
+  });
 }
 
 export function useUpdateConversation() {
-    const queryClient = useQueryClient();
+  const queryClient = useQueryClient();
 
-    return useMutation({
-        mutationFn: ({
-            id,
-            ...data
-        }: {
-            id: string;
-            title?: string;
-            isPinned?: boolean;
-            isArchived?: boolean;
-        }) => updateConversations(id, data),
-        onSuccess: (conversation) => {
-            void queryClient.invalidateQueries({
-                queryKey: queryKeys.conversations.all,
-            });
-            void queryClient.invalidateQueries({
-                queryKey: queryKeys.conversations.detail(conversation.id),
-            });
-        },
-        onError: (error: Error) => {
-            toast.error(error.message || "Could not update chat");
-        },
-    });
+  return useMutation({
+    mutationFn: ({
+      id,
+      ...data
+    }: {
+      id: string;
+      title?: string;
+      isPinned?: boolean;
+      isArchived?: boolean;
+    }) => updateConversations(id, data),
+    onSuccess: (_, { id }) => {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.conversations.all,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.conversations.detail(id),
+      });
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Could not update chat");
+    },
+  });
 }
 
 export function useDeleteConversation(activeId?: string) {
-    const queryClient = useQueryClient();
-    const router = useRouter();
+  const queryClient = useQueryClient();
+  const router = useRouter();
 
-    return useMutation({
-        mutationFn: (id: string) => deleteConversations(id),
-        onSuccess: ({ id }) => {
-            void queryClient.invalidateQueries({
-                queryKey: queryKeys.conversations.all,
-            });
-            queryClient.removeQueries({
-                queryKey: queryKeys.messages.byConversation(id),
-            });
+  return useMutation({
+    mutationFn: (id: string) => deleteConversations(id),
+    onSuccess: (_, id) => {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.conversations.all,
+      });
+      queryClient.removeQueries({
+        queryKey: queryKeys.messages.byConversation(id),
+      });
 
-            if (activeId === id) {
-                router.push("/");
-            }
+      if (activeId === id) {
+        router.push("/");
+      }
 
-            toast.success("Chat deleted");
-        },
-        onError: (error: Error) => {
-            toast.error(error.message || "Could not delete chat");
-        },
-    });
+      toast.success("Chat deleted");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Could not delete chat");
+    },
+  });
 }
