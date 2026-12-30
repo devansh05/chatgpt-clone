@@ -5,6 +5,7 @@ import {
   saveChatMessages,
 } from "@/features/ai/actions/chat-store";
 import { prisma } from "@/lib/db";
+import { SYSTEM_PROMPT } from "@/features/ai/config/system-prompt";
 import {
   convertToModelMessages,
   createIdGenerator,
@@ -69,8 +70,7 @@ export async function POST(req: Request) {
 
   const streamResult = streamText({
     model: getChatModel(conversation.model),
-    system:
-      conversation.systemPrompt || "You are an extremly helpful assistant.",
+    system: SYSTEM_PROMPT,
     // this is used to convert the messages received by user to model compatible format
     messages: await convertToModelMessages(messages),
     maxOutputTokens: AI_LIMITS.MAX_OUTPUT_TOKENS,
