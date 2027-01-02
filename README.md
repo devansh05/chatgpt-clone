@@ -4,21 +4,52 @@ An AI-powered conversational assistant that helps people find answers, understan
 
 Ask a question, receive an answer in real time, ask follow-up questions and revisit previous conversations whenever you need them.
 
-Built by [Devansh Bataan](https://devanshbataan.dev/) — AI Full Stack Engineer.
+Built by **[Devansh Bataan](https://devanshbataan.dev/) — AI Full Stack Engineer**.
 
 ## What can you do with it?
 
 Whether you are a student, working professional, recruiter or software engineer, you can use this application to simplify everyday tasks.
 
-| Use Case | Example |
-|----------|---------|
-| Learning | Explain artificial intelligence in simple words. |
-| Recruitment | Prepare interview questions for a senior software engineer. |
-| Communication | Write a professional email requesting leave. |
-| Travel | Plan a three-day family vacation to Goa. |
-| Productivity | Create a weekly work schedule. |
-| Programming | Explain how an e-commerce application works. |
-| Creative Writing | Generate ideas for a technology blog. |
+| Use Case         | Example                                                     |
+| ---------------- | ----------------------------------------------------------- |
+| Learning         | Explain artificial intelligence in simple words.            |
+| Recruitment      | Prepare interview questions for a senior software engineer. |
+| Communication    | Write a professional email requesting leave.                |
+| Travel           | Plan a three-day family vacation to Goa.                    |
+| Productivity     | Create a weekly work schedule.                              |
+| Programming      | Explain how an e-commerce application works.                |
+| Creative Writing | Generate ideas for a technology blog.                       |
+
+## Application Preview
+
+Ask questions, receive AI-generated responses in real time
+and continue conversations with contextual understanding.
+
+![AI Chat Assistant generating a travel itinerary](documentation/screenshots/chat-conversation.png)
+
+<details>
+<summary><strong>Explore more screenshots</strong></summary>
+
+### Start a Conversation
+
+Begin a new conversation and ask questions in natural language.
+
+![New conversation](documentation/screenshots/new-conversation.png)
+
+### Context-Aware Conversations
+
+Ask follow-up questions without repeating previous information.
+
+![Context-aware AI conversation](documentation/screenshots/context-aware-chat.png)
+
+### Dark Mode and Code Generation
+
+Generate and explore code with syntax highlighting and
+dark mode support.
+
+![Dark mode with JavaScript code generation](documentation/screenshots/dark-mode.png)
+
+</details>
 
 ## How does it work?
 
@@ -34,7 +65,7 @@ Imagine you are preparing to interview a software engineer and want to understan
 
 The assistant remembers the context of the current conversation, allowing you to ask follow-up questions without repeating yourself.
 
-*The conversation above is an illustrative example. Actual responses may vary.*
+_The conversation above is an illustrative example. Actual responses may vary._
 
 ## Key Features
 
@@ -96,21 +127,21 @@ The following sections are intended for software engineers and developers intere
 
 ## Technology Stack
 
-| Category | Technology |
-|----------|------------|
-| Framework | Next.js (App Router) |
-| Programming Language | TypeScript |
-| Frontend | React |
-| Styling | Tailwind CSS |
-| UI Components | shadcn/ui |
-| Backend | Next.js Route Handlers |
-| Artificial Intelligence | OpenAI |
-| AI Integration | Vercel AI SDK |
-| Database | PostgreSQL (Neon) |
-| ORM | Prisma |
-| Authentication | Clerk |
-| Server State Management | TanStack Query |
-| Package Manager | Bun |
+| Category                | Technology             |
+| ----------------------- | ---------------------- |
+| Framework               | Next.js (App Router)   |
+| Programming Language    | TypeScript             |
+| Frontend                | React                  |
+| Styling                 | Tailwind CSS           |
+| UI Components           | shadcn/ui              |
+| Backend                 | Next.js Route Handlers |
+| Artificial Intelligence | OpenAI                 |
+| AI Integration          | Vercel AI SDK          |
+| Database                | PostgreSQL (Neon)      |
+| ORM                     | Prisma                 |
+| Authentication          | Clerk                  |
+| Server State Management | TanStack Query         |
+| Package Manager         | Bun                    |
 
 ## System Architecture
 
