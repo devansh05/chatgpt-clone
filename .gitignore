@@ -41,3 +41,12 @@ yarn-error.log*
 next-env.d.ts
 
 generated
+
+# Cloudflare Workers
+/.wrangler/
+/.open-next/
+/cloudflare-env.d.ts
+
+# Cloudflare local environment variables
+.dev.vars
+.dev.vars.*
