@@ -50,3 +50,6 @@ generated
 # Cloudflare local environment variables
 .dev.vars
 .dev.vars.*
+/dist/
+.vinext/
+.cloudflare/

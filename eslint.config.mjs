@@ -5,13 +5,25 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
+
   globalIgnores([
-    // Default ignores of eslint-config-next:
+    // Next.js
     ".next/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
+
+    // Cloudflare
+    ".cloudflare/**",
+    ".wrangler/**",
+    "cloudflare-env.d.ts",
+
+    // OpenNext
+    ".open-next/**",
+
+    // vinext and Vite
+    ".vinext/**",
+    "dist/**",
   ]),
 ]);
 
