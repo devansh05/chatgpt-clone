@@ -32,6 +32,7 @@ const NewConversationScreen = async ({ params }: ConversationProps) => {
     <ConversationView
       key={id}
       conversationId={id}
+      initialTitle={conversation.title}
       initialMessages={initialMessages}
     />
   );

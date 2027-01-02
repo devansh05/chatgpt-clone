@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { useChat } from "@ai-sdk/react";
@@ -21,8 +21,13 @@ import { ChatComposer } from "./chat-composer";
 
 type ConversationViewProps = {
   conversationId: string;
+  initialTitle: string;
   initialMessages: UIMessage[];
 };
+
+const subscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 /**
  * Main chat view with conversation history,
@@ -30,6 +35,7 @@ type ConversationViewProps = {
  */
 export const ConversationView = ({
   conversationId,
+  initialTitle,
   initialMessages,
 }: ConversationViewProps) => {
   const queryClient = useQueryClient();
@@ -101,8 +107,16 @@ export const ConversationView = ({
     },
   });
 
-  const title =
-    conversations?.find((item) => item.id === conversationId)?.title ?? "Chat";
+  const isHydrated = useSyncExternalStore(
+    subscribe,
+    getClientSnapshot,
+    getServerSnapshot,
+  );
+
+  const title = isHydrated
+    ? (conversations?.find((item) => item.id === conversationId)?.title ??
+      initialTitle)
+    : initialTitle;
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
