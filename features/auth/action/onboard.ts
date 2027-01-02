@@ -1,29 +1,42 @@
+import "server-only";
+
 import { currentUser } from "@clerk/nextjs/server";
-import { prisma } from "@/lib/db";
 
-export async function onBoardUser() {
-    const clerkUser = await currentUser();
+import { withPrisma } from "@/lib/db";
+import type { PrismaClient } from "@/lib/generated/prisma/client";
 
-    if (!clerkUser) {
-        throw new Error("Unauthorized!")
-    }
+/**
+ * Creates or updates the authenticated Clerk user
+ * in the application database.
+ */
+export async function onBoardUser(db?: PrismaClient) {
+  const clerkUser = await currentUser();
 
-    const email = clerkUser.emailAddresses[0]?.emailAddress ?? null;
+  if (!clerkUser) {
+    throw new Error("Unauthorized!");
+  }
 
-    return prisma.user.upsert({
-        where: { clerkId: clerkUser.id },
-        create: {
-            clerkId: clerkUser.id,
-            email,
-            firstName: clerkUser.firstName,
-            lastName: clerkUser.lastName,
-            imageUrl: clerkUser.imageUrl
-        },
-        update: {
-            email,
-            firstName: clerkUser.firstName,
-            lastName: clerkUser.lastName,
-            imageUrl: clerkUser.imageUrl
-        }
-    })
+  const email = clerkUser.emailAddresses[0]?.emailAddress ?? null;
+
+  const userData = {
+    email,
+    firstName: clerkUser.firstName,
+    lastName: clerkUser.lastName,
+    imageUrl: clerkUser.imageUrl,
+  };
+
+  const upsertUser = async (client: PrismaClient) => {
+    return client.user.upsert({
+      where: {
+        clerkId: clerkUser.id,
+      },
+      create: {
+        clerkId: clerkUser.id,
+        ...userData,
+      },
+      update: userData,
+    });
+  };
+
+  return db ? upsertUser(db) : withPrisma(upsertUser);
 }

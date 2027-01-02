@@ -1,17 +1,8 @@
-import { requireUser } from '@/features/auth/action/logged-in-user'
-import { prisma } from '@/lib/db'
+import { createConversations } from "@/features/conversations/actions/conversation-actions";
 
+/** Creates a new conversation and returns its ID. */
 export const initiateConversation = async () => {
-
-    const user = await requireUser();
-
-    const conversation = await prisma.conversation.create({
-        data: {
-            userId: user.id,
-            title: "New Chat"
-        }
-    });
+    const conversation = await createConversations();
 
     return conversation.id;
-
-}
+};

@@ -2,8 +2,9 @@ import "server-only";
 
 import { auth, currentUser } from "@clerk/nextjs/server";
 
-import { prisma } from "@/lib/db";
 import { onBoardUser } from "@/features/auth/action/onboard";
+import { withPrisma } from "@/lib/db";
+import type { PrismaClient } from "@/lib/generated/prisma/client";
 
 export async function getLoggedInUser() {
   await auth.protect();
@@ -14,15 +15,20 @@ export async function getLoggedInUser() {
 /**
  * Returns the authenticated database user.
  * Automatically onboards first-time users.
+ * Reuses the supplied Prisma client when available.
  */
-export async function requireUser() {
+export async function requireUser(db?: PrismaClient) {
   const { userId } = await auth.protect();
 
-  const user = await prisma.user.findUnique({
-    where: {
-      clerkId: userId,
-    },
-  });
+  const findOrCreateUser = async (client: PrismaClient) => {
+    const user = await client.user.findUnique({
+      where: {
+        clerkId: userId,
+      },
+    });
 
-  return user ?? onBoardUser();
+    return user ?? onBoardUser(client);
+  };
+
+  return db ? findOrCreateUser(db) : withPrisma(findOrCreateUser);
 }
