@@ -17,6 +17,7 @@ import { AI_LIMITS } from "@/features/ai/config/limits";
 import { getChatModel } from "@/features/ai/config/model";
 import { chatRequestSchema } from "@/features/ai/validators/chat-request";
 import { moderateMessage } from "@/features/ai/services/moderation";
+import { checkRateLimit } from "@/features/ai/services/rate-limiter";
 
 export async function POST(req: Request) {
   //protect the route
@@ -60,6 +61,35 @@ export async function POST(req: Request) {
     return Response.json({ error: "Conversation not found." }, { status: 404 });
   }
 
+  // Enforce per-user rate limiting.
+  try {
+    const isAllowed = await checkRateLimit(loggedInUser.id);
+
+    if (!isAllowed) {
+      return Response.json(
+        {
+          error: "Too many requests. Please wait a minute before trying again.",
+          code: "RATE_LIMIT_EXCEEDED",
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(AI_LIMITS.RATE_LIMIT.WINDOW_SECONDS),
+          },
+        },
+      );
+    }
+  } catch {
+    console.error("Rate limit verification failed.");
+
+    return Response.json(
+      {
+        error: "Unable to process your request. Please try again shortly.",
+        code: "RATE_LIMIT_UNAVAILABLE",
+      },
+      { status: 503 },
+    );
+  }
   // Validate message content before storing or processing it.
   try {
     const content = message.parts[0].text;
