@@ -108,3 +108,93 @@ export async function settleBudget(
     });
   });
 }
+
+/**
+ * Releases a reservation when AI generation
+ * has definitely not started.
+ */
+export async function releaseBudget(reservationId: string): Promise<void> {
+  await runSerializableTransaction(async (tx) => {
+    const reservation = await tx.budgetReservation.findUniqueOrThrow({
+      where: {
+        id: reservationId,
+      },
+    });
+
+    if (reservation.status !== ReservationStatus.RESERVED) {
+      return;
+    }
+
+    const dayStart = new Date(reservation.createdAt);
+    dayStart.setUTCHours(0, 0, 0, 0);
+
+    const monthStart = new Date(dayStart);
+    monthStart.setUTCDate(1);
+
+    const periods = [
+      {
+        period: BudgetPeriod.DAILY,
+        periodStart: dayStart,
+      },
+      {
+        period: BudgetPeriod.MONTHLY,
+        periodStart: monthStart,
+      },
+    ];
+
+    for (const { period, periodStart } of periods) {
+      const result = await tx.globalUsage.updateMany({
+        where: {
+          period,
+          periodStart,
+          requestCount: {
+            gt: 0,
+          },
+          reservedMicroUsd: {
+            gte: reservation.reservedMicroUsd,
+          },
+        },
+        data: {
+          requestCount: {
+            decrement: 1,
+          },
+          reservedMicroUsd: {
+            decrement: reservation.reservedMicroUsd,
+          },
+        },
+      });
+
+      if (result.count !== 1) {
+        throw new Error("Invalid global budget state.");
+      }
+    }
+
+    const dailyUsage = await tx.dailyUsage.updateMany({
+      where: {
+        userId: reservation.userId,
+        usageDate: dayStart,
+        requestCount: {
+          gt: 0,
+        },
+      },
+      data: {
+        requestCount: {
+          decrement: 1,
+        },
+      },
+    });
+
+    if (dailyUsage.count !== 1) {
+      throw new Error("Invalid daily quota state.");
+    }
+
+    await tx.budgetReservation.update({
+      where: {
+        id: reservationId,
+      },
+      data: {
+        status: ReservationStatus.RELEASED,
+      },
+    });
+  });
+}
