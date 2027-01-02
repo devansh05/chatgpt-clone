@@ -1,35 +1,40 @@
-import { getUserConversations } from '@/features/conversations/actions/conversation-actions'
-import { notFound } from 'next/navigation'
-import { loadChatMessages } from '@/features/ai/actions/chat-store'
-import { ConversationView } from '@/features/conversations/components/conversation-view'
+import { auth } from "@clerk/nextjs/server";
+import { notFound } from "next/navigation";
+
+import { getUserConversations } from "@/features/conversations/actions/conversation-actions";
+import { loadChatMessages } from "@/features/ai/actions/chat-store";
+import { ConversationView } from "@/features/conversations/components/conversation-view";
 
 type ConversationProps = {
-
-    params: Promise<{ id: string }>
-}
+  params: Promise<{ id: string }>;
+};
 
 const NewConversationScreen = async ({ params }: ConversationProps) => {
+  await auth.protect();
 
-    const { id } = await params;
+  const { id } = await params;
 
-    try {
-        await getUserConversations(id)
+  const conversation = await getUserConversations(id).catch((error) => {
+    if (error instanceof Error && error.message === "Conversation not found") {
+      notFound();
     }
-    catch {
-        notFound()
-    }
 
-    const initialMessages = await loadChatMessages(id);
+    throw error;
+  });
 
-    return (
-        <div>{`Conversation Id : ${id}`}
-            <ConversationView
-                key={id}
-                conversationId={id}
-                initialMessages={initialMessages}
-            />
-        </div>
-    )
-}
+  if (!conversation) {
+    notFound();
+  }
 
-export default NewConversationScreen
+  const initialMessages = await loadChatMessages(id, conversation.userId);
+
+  return (
+    <ConversationView
+      key={id}
+      conversationId={id}
+      initialMessages={initialMessages}
+    />
+  );
+};
+
+export default NewConversationScreen;
