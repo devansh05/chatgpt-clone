@@ -18,6 +18,7 @@ import { getChatModel } from "@/features/ai/config/model";
 import { chatRequestSchema } from "@/features/ai/validators/chat-request";
 import { moderateMessage } from "@/features/ai/services/moderation";
 import { checkRateLimit } from "@/features/ai/services/rate-limiter";
+import { consumeDailyQuota } from "@/features/ai/services/daily-quota";
 
 export async function POST(req: Request) {
   //protect the route
@@ -110,6 +111,43 @@ export async function POST(req: Request) {
     return Response.json(
       {
         error: "Unable to verify your message. Please try again shortly.",
+      },
+      { status: 503 },
+    );
+  }
+
+  try {
+    const quota = await consumeDailyQuota(loggedInUser.id);
+
+    if (!quota.allowed) {
+      const retryAfter = Math.max(
+        1,
+        Math.ceil((quota.resetsAt.getTime() - Date.now()) / 1000),
+      );
+
+      return Response.json(
+        {
+          error: "You have reached your daily message limit.",
+          code: "DAILY_QUOTA_EXCEEDED",
+          remaining: quota.remaining,
+          limit: quota.limit,
+          resetsAt: quota.resetsAt,
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(retryAfter),
+          },
+        },
+      );
+    }
+  } catch {
+    console.error("Daily quota verification failed.");
+
+    return Response.json(
+      {
+        error: "Unable to verify your daily usage. Please try again later.",
+        code: "DAILY_QUOTA_UNAVAILABLE",
       },
       { status: 503 },
     );
