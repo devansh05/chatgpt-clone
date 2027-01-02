@@ -9,7 +9,7 @@ import {
   toUIMessageStream,
 } from "ai";
 
-import { prisma } from "@/lib/db";
+import { withPrisma } from "@/lib/db";
 import { requireUser } from "@/features/auth/action/logged-in-user";
 
 import {
@@ -85,35 +85,34 @@ export async function POST(req: Request) {
     const { message, id: conversationId } = validation.data;
 
     // 4. Retrieve the authenticated database user.
-    let loggedInUser;
-
-    try {
-      loggedInUser = await requireUser();
-    } catch {
-      console.error("Authenticated user retrieval failed.");
-
-      return createErrorResponse("DATABASE_UNAVAILABLE");
-    }
-
+    // 4. Retrieve the authenticated database user.
     // 5. Verify conversation ownership.
-    let conversation;
+    let chatContext;
 
     try {
-      conversation = await prisma.conversation.findFirst({
-        where: {
-          id: conversationId,
-          userId: loggedInUser.id,
-        },
-        select: {
-          id: true,
-          model: true,
-        },
+      chatContext = await withPrisma(async (db) => {
+        const loggedInUser = await requireUser(db);
+
+        const conversation = await db.conversation.findFirst({
+          where: {
+            id: conversationId,
+            userId: loggedInUser.id,
+          },
+          select: {
+            id: true,
+            model: true,
+          },
+        });
+
+        return { loggedInUser, conversation };
       });
     } catch {
-      console.error("Conversation lookup failed.");
+      console.error("Chat context retrieval failed.");
 
       return createErrorResponse("DATABASE_UNAVAILABLE");
     }
+
+    const { loggedInUser, conversation } = chatContext;
 
     if (!conversation) {
       return createErrorResponse("CONVERSATION_NOT_FOUND");

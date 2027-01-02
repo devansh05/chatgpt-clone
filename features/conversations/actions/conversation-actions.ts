@@ -1,154 +1,154 @@
 "use server";
 
-// Here we will add all the functions to perform actions on conversations prisma
-// for the particular user
+import { revalidatePath } from "next/cache";
 
 import { requireUser } from "@/features/auth/action/logged-in-user";
-import { prisma } from "@/lib/db";
-import { revalidatePath } from "next/cache";
+import { withPrisma } from "@/lib/db";
+import type { PrismaClient } from "@/lib/generated/prisma/client";
 
 /** Shape of a conversation row returned in the sidebar list. */
 export type ConversationListItem = {
-    id: string;
-    title: string;
-    isPinned: boolean;
-    isArchived: boolean;
-    lastMessageAt: Date;
-    createdAt: Date;
-    updatedAt: Date;
+  id: string;
+  title: string;
+  isPinned: boolean;
+  isArchived: boolean;
+  lastMessageAt: Date;
+  createdAt: Date;
+  updatedAt: Date;
 };
 
 export type UserType = {
-    id: string;
-    clerkId: string;
-    email: string;
-    firstName: string;
-    lastName: string;
-    imageUrl: string;
-    createdAt: Date;
-    updatedAt: Date;
+  id: string;
+  clerkId: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  imageUrl: string;
+  createdAt: Date;
+  updatedAt: Date;
 };
 
-// CREATE: Create new conversations for this user
+/** Creates a conversation for the authenticated user. */
 async function createConversations(title: string = "New Chat") {
+  return withPrisma(async (db) => {
+    const loggedInUser = await requireUser(db);
 
-    const loggedInUser = await requireUser()
-
-    // prisma.tableName.create({
-    // params
-    // })
-
-    return await prisma.conversation.create({
-        data: {
-            title: title.trim() || 'New Chat',
-            userId: loggedInUser.id,
-        },
-    })
+    return db.conversation.create({
+      data: {
+        title: title.trim() || "New Chat",
+        userId: loggedInUser.id,
+      },
+    });
+  });
 }
 
-
-// READ: List all the existing conversations for this user
+/** Lists active conversations for the authenticated user. */
 async function listAllConversations() {
+  return withPrisma(async (db) => {
+    const loggedInUser = await requireUser(db);
 
-    const loggedInUser = await requireUser()
-
-    // prisma.tableName.operation({
-    // where: condition,
-    // order:condition,
-    // select: condition-the data we want to fetch from db})
-
-    return await prisma.conversation.findMany({
-        where: { userId: loggedInUser.id, isArchived: false },
-        orderBy: [{ isPinned: "desc" }, { lastMessageAt: "desc" }],
-        select: {
-            id: true,
-            title: true,
-            isPinned: true,
-            isArchived: true,
-            lastMessageAt: true,
-            createdAt: true,
-            updatedAt: true,
-        },
-    })
-}
-
-// UPDATE: Update existing conversations for this user
-async function updateConversations(conversationId: string,
-    data: { title?: string; isPinned?: boolean; isArchived?: boolean }) {
-
-    const loggedInUser = await requireUser()
-
-    // This function is to make sure that the user is updating operations on his own convesations
-    await assertOwnConversation(conversationId, loggedInUser.id)
-
-    // prisma.tableName.delete({
-    // where:{
-    // params
-    // }
-    // })
-
-    await prisma.conversation.update({
-        where: {
-            id: conversationId,
-            userId: loggedInUser.id
-        },
-        data: {
-            ...(data.title !== undefined ? { title: data.title.trim() || "New Chat" } : {}),
-            ...(data.isPinned !== undefined ? { isPinned: data.isPinned } : {}),
-            ...(data.isArchived !== undefined ? { isArchived: data.isArchived } : {}),
-        },
+    return db.conversation.findMany({
+      where: {
+        userId: loggedInUser.id,
+        isArchived: false,
+      },
+      orderBy: [{ isPinned: "desc" }, { lastMessageAt: "desc" }],
+      select: {
+        id: true,
+        title: true,
+        isPinned: true,
+        isArchived: true,
+        lastMessageAt: true,
+        createdAt: true,
+        updatedAt: true,
+      },
     });
-
+  });
 }
 
-// DELETE: Delete existing conversations for this user
+/** Updates a conversation owned by the authenticated user. */
+async function updateConversations(
+  conversationId: string,
+  data: {
+    title?: string;
+    isPinned?: boolean;
+    isArchived?: boolean;
+  },
+) {
+  await withPrisma(async (db) => {
+    const loggedInUser = await requireUser(db);
+
+    await assertOwnConversation(db, conversationId, loggedInUser.id);
+
+    await db.conversation.update({
+      where: {
+        id: conversationId,
+        userId: loggedInUser.id,
+      },
+      data: {
+        ...(data.title !== undefined
+          ? { title: data.title.trim() || "New Chat" }
+          : {}),
+        ...(data.isPinned !== undefined ? { isPinned: data.isPinned } : {}),
+        ...(data.isArchived !== undefined
+          ? { isArchived: data.isArchived }
+          : {}),
+      },
+    });
+  });
+}
+
+/** Deletes a conversation owned by the authenticated user. */
 async function deleteConversations(conversationId: string) {
+  await withPrisma(async (db) => {
+    const loggedInUser = await requireUser(db);
 
-    const loggedInUser = await requireUser()
+    await assertOwnConversation(db, conversationId, loggedInUser.id);
 
-    // This function is to make sure that the user is deleting operations on his own convesations
-    await assertOwnConversation(conversationId, loggedInUser.id)
-
-    // prisma.tableName.delete({
-    // where:{
-    // params
-    // }
-    // })
-
-    await prisma.conversation.delete({
-        where: {
-            id: conversationId,
-            userId: loggedInUser.id
-        }
+    await db.conversation.delete({
+      where: {
+        id: conversationId,
+        userId: loggedInUser.id,
+      },
     });
+  });
 
-    revalidatePath("/");
+  revalidatePath("/");
 }
 
-
+/** Retrieves a conversation owned by the authenticated user. */
 async function getUserConversations(conversationId: string) {
+  return withPrisma(async (db) => {
+    const loggedInUser = await requireUser(db);
 
-    const loggedInUser = await requireUser()
-
-    // This function is to make sure that the user is deleting operations on his own convesations
-    return await assertOwnConversation(conversationId, loggedInUser.id)
+    return assertOwnConversation(db, conversationId, loggedInUser.id);
+  });
 }
 
+/** Verifies conversation ownership before allowing access. */
+async function assertOwnConversation(
+  db: PrismaClient,
+  conversationId: string,
+  userId: string,
+) {
+  const conversationFound = await db.conversation.findFirst({
+    where: {
+      id: conversationId,
+      userId,
+    },
+  });
 
-// This function is to make sure that the user is doing operations on his own convesations
-async function assertOwnConversation(conversationId: string, userId: string) {
+  if (!conversationFound) {
+    throw new Error("Conversation not found");
+  }
 
-    const conversationFound = await prisma.conversation.findFirst({
-        where: {
-            id: conversationId,
-            userId: userId
-        }
-    })
-    if (!conversationFound) {
-        throw new Error("Conversation not found")
-    }
-
-    return conversationFound || null
+  return conversationFound;
 }
 
-export { listAllConversations, createConversations, updateConversations, deleteConversations, getUserConversations }
+export {
+  listAllConversations,
+  createConversations,
+  updateConversations,
+  deleteConversations,
+  getUserConversations,
+};
