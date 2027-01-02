@@ -367,6 +367,44 @@ bun run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
+### 8. Verify Code Quality
+
+Run TypeScript and ESLint checks to identify potential issues.
+
+```bash
+bunx tsc --noEmit
+bun run lint
+```
+
+### 9. Create a Production Build
+
+```bash
+bun run build
+```
+
+Start the production server locally.
+
+```bash
+bun run start
+```
+
+Open http://localhost:3000 in your browser.
+
+## Application Configuration
+
+Usage restrictions and AI spending limits can be customised
+through the following configuration files.
+
+| Configuration                       | File                           |
+| ----------------------------------- | ------------------------------ |
+| Request Limits and Daily Quotas     | `features/ai/config/limits.ts` |
+| AI Budgets and Model Pricing        | `features/ai/config/budget.ts` |
+| AI Model Selection                  | `features/ai/config/model.ts`  |
+| Error Messages and Recovery Actions | `features/ai/config/errors.ts` |
+
+Review these settings before making the application publicly
+accessible. AI generation and related services may incur costs.
+
 ## Privacy and Responsible Usage
 
 - Conversations are stored to provide conversation history.
