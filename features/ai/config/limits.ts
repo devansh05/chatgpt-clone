@@ -7,4 +7,8 @@ export const AI_LIMITS = {
     MAX_REQUESTS: 3,
     WINDOW_SECONDS: 45,
   },
+  DAILY_QUOTA: {
+    AUTHENTICATED_USER: 10,
+    GUEST_USER: 3,
+  },
 } as const;

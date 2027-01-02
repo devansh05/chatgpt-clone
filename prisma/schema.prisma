@@ -42,6 +42,8 @@ model User {
   conversations Conversation[]
 
   rateLimit RateLimit?
+
+  dailyUsage DailyUsage[]
 }
 
 model Conversation {
@@ -115,4 +117,18 @@ model RateLimit {
   requestTimes DateTime[] @default([]) @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model DailyUsage {
+  id           String   @id @default(cuid())
+  userId       String
+  usageDate    DateTime @db.Date
+  requestCount Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, usageDate])
+  @@index([usageDate])
 }
