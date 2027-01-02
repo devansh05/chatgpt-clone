@@ -44,6 +44,8 @@ model User {
   rateLimit RateLimit?
 
   dailyUsage DailyUsage[]
+
+  budgetReservations BudgetReservation[]
 }
 
 model Conversation {
@@ -131,4 +133,49 @@ model DailyUsage {
 
   @@unique([userId, usageDate])
   @@index([usageDate])
+}
+
+enum BudgetPeriod {
+  DAILY
+  MONTHLY
+}
+
+model GlobalUsage {
+  id               String       @id @default(cuid())
+  period           BudgetPeriod
+  periodStart      DateTime     @db.Date
+  requestCount     Int          @default(0)
+  inputTokens      BigInt       @default(0)
+  outputTokens     BigInt       @default(0)
+  spentMicroUsd    BigInt       @default(0)
+  reservedMicroUsd BigInt       @default(0)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@unique([period, periodStart])
+}
+
+enum ReservationStatus {
+  RESERVED
+  SETTLED
+  RELEASED
+}
+
+model BudgetReservation {
+  id               String            @id @default(cuid())
+  userId           String
+  requestId        String
+  model            String
+  reservedMicroUsd BigInt
+  actualMicroUsd   BigInt?
+  inputTokens      Int?
+  outputTokens     Int?
+  status           ReservationStatus @default(RESERVED)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, requestId])
+  @@index([status, createdAt])
 }
