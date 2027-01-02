@@ -25,7 +25,7 @@ Whether you are a student, working professional, recruiter or software engineer,
 Ask questions, receive AI-generated responses in real time
 and continue conversations with contextual understanding.
 
-![AI Chat Assistant generating a travel itinerary](documentation/screenshots/chat-conversation.png)
+![AI Chat Assistant generating a travel itinerary](documentation/screenshots/chat-conversation.jpg)
 
 <details>
 <summary><strong>Explore more screenshots</strong></summary>
@@ -34,20 +34,22 @@ and continue conversations with contextual understanding.
 
 Begin a new conversation and ask questions in natural language.
 
-![New conversation](documentation/screenshots/new-conversation.png)
+![AI Chat Assistant generating a travel itinerary](documentation/screenshots/chat-conversation.jpg)
 
 ### Context-Aware Conversations
 
 Ask follow-up questions without repeating previous information.
 
-![Context-aware AI conversation](documentation/screenshots/context-aware-chat.png)
+![New conversation](documentation/screenshots/new-conversation.png)
+
+![Context-aware AI conversation](documentation/screenshots/context-aware-chat.jpg)
 
 ### Dark Mode and Code Generation
 
 Generate and explore code with syntax highlighting and
 dark mode support.
 
-![Dark mode with JavaScript code generation](documentation/screenshots/dark-mode.png)
+![Dark mode with JavaScript code generation](documentation/screenshots/dark-mode.jpg)
 
 </details>
 
